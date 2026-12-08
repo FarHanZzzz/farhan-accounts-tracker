@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Farhan Sadeque — Accounts Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Libre+Franklin:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --paper: #faf9f5;
+        --ink: #16181d;
+        --ink-soft: #4c5058;
+        --ink-faint: #8a8f98;
+        --line: #e3e1d8;
+        --green: #17573c;
+        --green-soft: #e4efe8;
+        --red: #a83226;
+        --red-soft: #f8e9e6;
+        --amber: #8a5a12;
+        --amber-soft: #f6eed9;
+        --grey-soft: #eceae3;
+        --card: #ffffff;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "Libre Franklin", -apple-system, "Segoe UI", sans-serif;
+        font-size: 15px;
+        line-height: 1.5;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      a { color: var(--green); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 0 20px; }
+
+      /* ---------- Header ---------- */
+      header { padding: 44px 0 8px; }
+      .kicker {
+        font-size: 12px; font-weight: 700; letter-spacing: .14em;
+        text-transform: uppercase; color: var(--green); margin: 0 0 10px;
+      }
+      h1 {
+        font-family: "Newsreader", Georgia, serif;
+        font-weight: 600; font-size: clamp(34px, 6vw, 54px);
+        line-height: 1.05; letter-spacing: -0.01em; margin: 0 0 12px;
+      }
+      .lede { color: var(--ink-soft); max-width: 620px; margin: 0 0 28px; font-size: 16px; }
+
+      .stats {
+        display: grid; grid-template-columns: repeat(4, 1fr);
+        border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line);
+      }
+      .stat { padding: 18px 16px 16px 0; }
+      .stat + .stat { border-left: 1px solid var(--line); padding-left: 16px; }
+      .stat .num {
+        font-family: "Newsreader", Georgia, serif;
+        font-size: 40px; font-weight: 600; line-height: 1; display: block;
+      }
+      .stat .lbl { font-size: 12.5px; color: var(--ink-soft); display: block; margin-top: 6px; }
+      .stat.alert .num { color: var(--red); }
+      .stat.good .num { color: var(--green); }
+
+      /* ---------- Toolbar ---------- */
+      .toolbar {
+        position: sticky; top: 0; z-index: 10;
+        background: var(--paper);
+        padding: 18px 0 12px;
+        border-bottom: 1px solid var(--line);
+      }
+      .search {
+        width: 100%; min-height: 46px;
+        border: 1px solid var(--ink); border-radius: 999px;
+        background: var(--card);
+        padding: 10px 18px; font: inherit; font-size: 15px; color: var(--ink);
+      }
+      .search:focus { outline: 2px solid var(--green); outline-offset: 1px; }
+      .search::placeholder { color: var(--ink-faint); }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      .chip {
+        min-height: 38px; padding: 8px 16px;
+        border: 1px solid var(--ink); border-radius: 999px;
+        background: transparent; color: var(--ink);
+        font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+      }
+      .chip:hover { background: var(--grey-soft); }
+      .chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+      .chip.fix { border-color: var(--red); color: var(--red); }
+      .chip.fix[aria-pressed="true"] { background: var(--red); color: #fff; }
+      .result-count { font-size: 13px; color: var(--ink-faint); margin: 12px 2px 0; }
+
+      /* ---------- Sections & rows ---------- */
+      section { padding: 30px 0 6px; }
+      .sec-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+      h2 {
+        font-family: "Newsreader", Georgia, serif;
+        font-size: 26px; font-weight: 600; margin: 0; letter-spacing: -0.01em;
+      }
+      .sec-count { font-size: 13px; color: var(--ink-faint); font-weight: 600; }
+
+      .row {
+        display: grid;
+        grid-template-columns: minmax(170px, 1.15fr) minmax(150px, 1fr) minmax(170px, 1.2fr) auto;
+        gap: 8px 22px;
+        align-items: start;
+        padding: 16px 2px;
+        border-bottom: 1px solid var(--line);
+      }
+      .plat { font-weight: 700; font-size: 15.5px; }
+      .handle { display: block; font-size: 13px; color: var(--ink-soft); font-weight: 400; margin-top: 2px; word-break: break-word; }
+      .handle a { font-weight: 500; }
+      .meta-lbl {
+        display: block; font-size: 10.5px; font-weight: 700;
+        letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint);
+        margin-bottom: 3px;
+      }
+      .meta-val { font-size: 13.5px; color: var(--ink-soft); }
+      .badge {
+        display: inline-block; white-space: nowrap;
+        font-size: 12px; font-weight: 700;
+        padding: 5px 11px; border-radius: 999px; line-height: 1.35;
+      }
+      .badge.on { background: var(--green-soft); color: var(--green); }
+      .badge.off { background: var(--red-soft); color: var(--red); }
+      .badge.via { background: var(--amber-soft); color: var(--amber); }
+      .badge.unk { background: var(--grey-soft); color: var(--ink-soft); }
+      .badge.na { background: transparent; color: var(--ink-faint); border: 1px solid var(--line); }
+      .badge-sub { display: block; font-size: 11.5px; color: var(--ink-faint); margin-top: 5px; max-width: 210px; white-space: normal; }
+
+      .empty {
+        display: none; text-align: center; color: var(--ink-soft);
+        padding: 48px 16px 64px; font-size: 15px;
+      }
+      .empty.show { display: block; }
+
+      /* ---------- Fix list ---------- */
+      .fixbox {
+        background: var(--card); border: 1px solid var(--line);
+        border-radius: 14px; padding: 20px 22px; margin-top: 34px;
+      }
+      .fixbox h3 { margin: 0 0 6px; font-size: 16px; }
+      .fixbox p { margin: 0 0 10px; color: var(--ink-soft); font-size: 14px; }
+      .fixbox ul { margin: 0; padding-left: 18px; color: var(--ink-soft); font-size: 14px; }
+      .fixbox li { margin: 4px 0; }
+      .fixbox strong { color: var(--ink); }
+
+      footer {
+        margin-top: 40px; padding: 22px 0 34px;
+        border-top: 1px solid var(--ink);
+        color: var(--ink-soft); font-size: 13.5px;
+      }
+      footer .vault {
+        background: var(--green-soft); color: var(--green);
+        border-radius: 10px; padding: 12px 16px; font-weight: 600;
+        margin-bottom: 14px; font-size: 14px;
+      }
+      footer p { margin: 4px 0; }
+
+      @media (max-width: 760px) {
+        .stats { grid-template-columns: repeat(2, 1fr); }
+        .stat { padding: 14px 12px 12px 0; }
+        .stat + .stat { padding-left: 12px; }
+        .stat:nth-child(3) { border-left: none; padding-left: 0; }
+        .stat .num { font-size: 32px; }
+        .row { grid-template-columns: 1fr auto; }
+        .row .cell-signin { grid-column: 1; }
+        .row .cell-status { grid-column: 1 / -1; }
+        .row .cell-badge { grid-column: 2; grid-row: 1; text-align: right; }
+        .badge-sub { margin-left: auto; }
+        header { padding-top: 30px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <p class="kicker">Farhan Sadeque · Personal Dashboard</p>
+        <h1>Every account, in one place.</h1>
+        <p class="lede">31 accounts across job platforms, developer profiles, creator channels and affiliate programs — plus one pending signup (Daraz Affiliate) — each with its sign-in method and two-factor status from the security audit of 8 December 2026.</p>
+        <div class="stats">
+          <div class="stat"><span class="num">32</span><span class="lbl">Entries tracked (31 accounts + 1 pending)</span></div>
+          <div class="stat good"><span class="num">5</span><span class="lbl">With 2FA switched on</span></div>
+          <div class="stat alert"><span class="num">4</span><span class="lbl">2FA off — need fixing</span></div>
+          <div class="stat"><span class="num">4</span><span class="lbl">Categories</span></div>
+        </div>
+      </header>
+
+      <div class="toolbar">
+        <input class="search" id="search" type="search" placeholder="Search a platform, handle or purpose — try “github”, “anime”, “affiliate”…" aria-label="Search accounts" />
+        <div class="chips" role="group" aria-label="Filter by category">
+          <button class="chip" data-filter="all" aria-pressed="true">All accounts</button>
+          <button class="chip" data-filter="jobs" aria-pressed="false">Job platforms</button>
+          <button class="chip" data-filter="pro" aria-pressed="false">Professional &amp; developer</button>
+          <button class="chip" data-filter="creator" aria-pressed="false">Creator &amp; social</button>
+          <button class="chip" data-filter="money" aria-pressed="false">Money &amp; affiliate</button>
+          <button class="chip fix" data-filter="fix" aria-pressed="false">Needs 2FA fix</button>
+        </div>
+        <p class="result-count" id="resultCount" aria-live="polite"></p>
+      </div>
+
+      <main id="list"></main>
+      <p class="empty" id="empty">No accounts match that search. Try a different word, or clear the filters.</p>
+
+      <div class="fixbox">
+        <h3>Security to-dos</h3>
+        <p>From the 8 December 2026 audit. Five accounts already have 2FA on: Google, GitHub, LinkedIn, Facebook and Vercel. Four still need it:</p>
+        <ul>
+          <li><strong>Pinterest</strong> — password is set, but SMS setup is blocked: the number was rejected as invalid.</li>
+          <li><strong>Adobe / Behance</strong> — Adobe two-step verification is off.</li>
+          <li><strong>Canva</strong> — MFA is off; a password has to be set on the account first.</li>
+          <li><strong>Wellfound</strong> — 2FA off, setup in progress.</li>
+        </ul>
+      </div>
+
+      <footer>
+        <p class="vault">No passwords are stored on this page. Passwords live in the Secure Vault.</p>
+        <p>Account list and 2FA status verified 8 December 2026. Statuses change as accounts are updated — this page is a snapshot of that audit.</p>
+        <p>Portfolio: <a href="https://farhan-sadeque-portfolio.vercel.app" target="_blank" rel="noopener">farhan-sadeque-portfolio.vercel.app</a></p>
+      </footer>
+    </div>
+
+    <script>
+      var CATEGORIES = [
+        { id: "jobs",    title: "Job Platforms" },
+        { id: "pro",     title: "Professional & Developer Profiles" },
+        { id: "creator", title: "Creator & Social" },
+        { id: "money",   title: "Money / Affiliate" }
+      ];
+
+      // tfa: on | off | via (no own 2FA, covered another way) | unk (unknown/unverified) | na
+      var ACCOUNTS = [
+        // ---- Job platforms ----
+        { cat:"jobs", name:"LinkedIn", handle:"Farhan Sadeque", url:"https://www.linkedin.com/in/farhan-sadeque-264a67285", linkText:"linkedin.com/in/farhan-sadeque-264a67285", signin:"Google sign-in", status:"Active — profile polished", tfa:"on", tfaText:"2FA on" },
+        { cat:"jobs", name:"bdjobs", handle:"farhansad", url:"https://www.bdjobs.com", linkText:"bdjobs.com", signin:"Password login (saved in vault)", status:"Profile 85% built — applied to 10 jobs", tfa:"via", tfaText:"2FA not offered" },
+        { cat:"jobs", name:"Wellfound", handle:"Farhan Sadeque", url:"https://wellfound.com/u/farhan-sadeque", linkText:"wellfound.com/u/farhan-sadeque", signin:"Google sign-in", status:"Active — several applications", tfa:"off", tfaText:"2FA off", tfaSub:"Being set up" },
+        { cat:"jobs", name:"Himalayas", handle:"@farhansad", url:"https://himalayas.app/@farhansad", linkText:"himalayas.app/@farhansad", signin:"Google sign-in", status:"Profile complete", tfa:"unk", tfaText:"2FA unverified" },
+        { cat:"jobs", name:"Jobgether", handle:"Profile 100% complete", url:"", signin:"Google sign-in", status:"Active", tfa:"unk", tfaText:"2FA unknown" },
+        { cat:"jobs", name:"YC Work at a Startup", handle:"Work at a Startup profile", url:"", signin:"Google sign-in", status:"Active — 3 applications", tfa:"unk", tfaText:"2FA unknown" },
+        { cat:"jobs", name:"Cutshort", handle:"Cutshort profile", url:"", signin:"Google sign-in", status:"Active", tfa:"unk", tfaText:"2FA unknown" },
+        { cat:"jobs", name:"Indeed", handle:"Profile 100% complete", url:"", signin:"Google sign-in", status:"Active — 5 applications", tfa:"unk", tfaText:"2FA unknown" },
+        { cat:"jobs", name:"Glassdoor", handle:"Glassdoor profile", url:"", signin:"Google sign-in", status:"Enrolled", tfa:"unk", tfaText:"2FA unknown" },
+        { cat:"jobs", name:"nextjobz", handle:"nextjobz profile", url:"", signin:"Google sign-in", status:"Active — applied to jobs", tfa:"unk", tfaText:"2FA unknown" },
+        { cat:"jobs", name:"Fresherz", handle:"farhan-sad", url:"https://fresherzjob.com/p/farhan-sad", linkText:"fresherzjob.com/p/farhan-sad", signin:"Google sign-in", status:"Profile 100%", tfa:"unk", tfaText:"2FA unknown" },
+
+        // ---- Professional & developer ----
+        { cat:"pro", name:"GitHub", handle:"FarHanZzzz", url:"https://github.com/FarHanZzzz", linkText:"github.com/FarHanZzzz", signin:"Password + Google", status:"31 public repos — hosts the portfolio repo", tfa:"on", tfaText:"2FA on" },
+        { cat:"pro", name:"Portfolio website", handle:"Live site", url:"https://farhan-sadeque-portfolio.vercel.app", linkText:"farhan-sadeque-portfolio.vercel.app", signin:"Hosted on Vercel from GitHub", status:"Live", tfa:"na", tfaText:"Website" },
+        { cat:"pro", name:"Vercel", handle:"farhanzzzz", url:"", signin:"Google / GitHub sign-in", status:"Hosts the portfolio + MiniMind", tfa:"on", tfaText:"2FA on" },
+        { cat:"pro", name:"Kaggle", handle:"farhansad", url:"https://www.kaggle.com/farhansad", linkText:"kaggle.com/farhansad", signin:"Google sign-in", status:"Profile live — phone verification pending", tfa:"via", tfaText:"No own 2FA", tfaSub:"Covered by Google sign-in" },
+        { cat:"pro", name:"dev.to", handle:"farhansadeque", url:"https://dev.to/farhansadeque", linkText:"dev.to/farhansadeque", signin:"Google sign-in", status:"Profile live — no posts yet", tfa:"via", tfaText:"No own 2FA", tfaSub:"Covered by Google sign-in" },
+        { cat:"pro", name:"Hashnode", handle:"@farhansadeque", url:"https://hashnode.com/@farhansadeque", linkText:"hashnode.com/@farhansadeque", signin:"Google sign-in", status:"Blog: farhansadeque.hashnode.dev — claimed on Pinterest", tfa:"via", tfaText:"No own 2FA found" },
+        { cat:"pro", name:"Tableau Public", handle:"Registered 8 Dec 2026", url:"", signin:"Password (saved in vault)", status:"Activation email pending click", tfa:"unk", tfaText:"2FA unknown" },
+        { cat:"pro", name:"Codeforces", handle:"farhansad84", url:"", signin:"Password login", status:"Competitive programming — daily practice", tfa:"unk", tfaText:"2FA unknown" },
+        { cat:"pro", name:"Product Hunt", handle:"@farhansadeque", url:"https://www.producthunt.com/@farhansadeque", linkText:"producthunt.com/@farhansadeque", signin:"Google sign-in", status:"Profile live", tfa:"unk", tfaText:"2FA unverified", tfaSub:"Was signed out at audit" },
+        { cat:"pro", name:"Lovable", handle:"Lovable account", url:"", signin:"Google sign-in", status:"Connected — used for app building", tfa:"unk", tfaText:"2FA unknown" },
+        { cat:"pro", name:"Figma", handle:"Figma account", url:"", signin:"Google sign-in", status:"Connected", tfa:"unk", tfaText:"2FA unknown" },
+
+        // ---- Creator & social ----
+        { cat:"creator", name:"Medium", handle:"@farhansadeque", url:"https://medium.com/@farhansadeque", linkText:"medium.com/@farhansadeque", signin:"Google sign-in", status:"Blog — 5 stories a day", tfa:"via", tfaText:"No own 2FA", tfaSub:"Covered by Google sign-in" },
+        { cat:"creator", name:"Pinterest", handle:"@retro_senpai — “90s Anime Feelings”", url:"https://www.pinterest.com/retro_senpai", linkText:"pinterest.com/retro_senpai", signin:"Google sign-in + password (set 8 Dec 2026)", status:"Business account — daily pins, affiliate side hustle", tfa:"off", tfaText:"2FA off", tfaSub:"SMS setup blocked — number rejected" },
+        { cat:"creator", name:"Behance", handle:"farhansadeque", url:"https://www.behance.net/farhansadeque", linkText:"behance.net/farhansadeque", signin:"Adobe ID via Google", status:"Quiet Japan project live — checklist 4/5", tfa:"off", tfaText:"2FA off", tfaSub:"Adobe two-step is off" },
+        { cat:"creator", name:"Canva", handle:"Canva account", url:"", signin:"Google sign-in", status:"Design tool for Behance + Pinterest", tfa:"off", tfaText:"2FA off", tfaSub:"Needs a password first" },
+        { cat:"creator", name:"Facebook", handle:"Facebook profile", url:"", signin:"Password login", status:"Career groups + job circulars", tfa:"on", tfaText:"2FA on" },
+        { cat:"creator", name:"Google (master account)", handle:"farhansad84@gmail.com", url:"", signin:"Password + authenticator", status:"The key to most accounts", tfa:"on", tfaText:"2FA on", tfaSub:"On since 2021" },
+        { cat:"creator", name:"ChatGPT", handle:"Free plan", url:"", signin:"Google sign-in", status:"Writing polish workflow", tfa:"unk", tfaText:"2FA unknown" },
+        { cat:"creator", name:"Google AI Studio", handle:"AI Studio account", url:"", signin:"Google sign-in", status:"Hobby project builds", tfa:"via", tfaText:"Via Google", tfaSub:"Covered by Google 2FA" },
+
+        // ---- Money / affiliate ----
+        { cat:"money", name:"AliExpress Affiliate", handle:"Publisher account", url:"https://portals.aliexpress.com", linkText:"portals.aliexpress.com", signin:"Google sign-in", status:"Approved 8 Dec 2026 — account ready; bank details still to add", tfa:"unk", tfaText:"2FA unknown" },
+        { cat:"money", name:"Daraz Affiliate", handle:"Not yet signed up", url:"", signin:"—", status:"Phase 1 of the Pinterest plan — pending signup", tfa:"na", tfaText:"Not started" }
+      ];
+
+      var listEl = document.getElementById("list");
+      var emptyEl = document.getElementById("empty");
+      var countEl = document.getElementById("resultCount");
+      var searchEl = document.getElementById("search");
+      var activeFilter = "all";
+
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function rowHTML(a) {
+        var handleLine;
+        if (a.url) {
+          handleLine = '<span class="handle"><a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.linkText) + '</a> · ' + esc(a.handle) + '</span>';
+        } else {
+          handleLine = '<span class="handle">' + esc(a.handle) + '</span>';
+        }
+        var badgeSub = a.tfaSub ? '<span class="badge-sub">' + esc(a.tfaSub) + '</span>' : '';
+        return '<div class="row">' +
+          '<div class="cell-plat"><span class="plat">' + esc(a.name) + '</span>' + handleLine + '</div>' +
+          '<div class="cell-signin"><span class="meta-lbl">Sign-in</span><span class="meta-val">' + esc(a.signin) + '</span></div>' +
+          '<div class="cell-status"><span class="meta-lbl">Purpose / status</span><span class="meta-val">' + esc(a.status) + '</span></div>' +
+          '<div class="cell-badge"><span class="badge ' + a.tfa + '">' + esc(a.tfaText) + '</span>' + badgeSub + '</div>' +
+        '</div>';
+      }
+
+      function render() {
+        var q = searchEl.value.trim().toLowerCase();
+        var html = "";
+        var shown = 0;
+
+        CATEGORIES.forEach(function (cat) {
+          var rows = ACCOUNTS.filter(function (a) {
+            if (a.cat !== cat.id) return false;
+            if (activeFilter === "fix") { if (a.tfa !== "off") return false; }
+            else if (activeFilter !== "all" && a.cat !== activeFilter) return false;
+            if (q) {
+              var hay = (a.name + " " + a.handle + " " + (a.linkText || "") + " " + a.signin + " " + a.status + " " + a.tfaText).toLowerCase();
+              if (hay.indexOf(q) === -1) return false;
+            }
+            return true;
+          });
+          if (!rows.length) return;
+          shown += rows.length;
+          html += '<section><div class="sec-head"><h2>' + esc(cat.title) + '</h2><span class="sec-count">' + rows.length + (rows.length === 1 ? ' entry' : ' entries') + '</span></div>' + rows.map(rowHTML).join("") + '</section>';
+        });
+
+        listEl.innerHTML = html;
+        emptyEl.className = "empty" + (shown === 0 ? " show" : "");
+        countEl.textContent = shown === ACCOUNTS.length
+          ? "Showing all " + shown + " entries."
+          : "Showing " + shown + " of " + ACCOUNTS.length + " entries.";
+      }
+
+      document.querySelectorAll(".chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          document.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
+          chip.setAttribute("aria-pressed", "true");
+          activeFilter = chip.getAttribute("data-filter");
+          render();
+        });
+      });
+      searchEl.addEventListener("input", render);
+      render();
+    </script>
+  </body>
+</html>
